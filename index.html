@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test DISC selon Marston</title>
+<style>
+:root{--D:#E63946;--I:#F4A300;--S:#2A9D8F;--C:#3A6EA5;--ink:#14213d;--paper:#f4f1ea;--card:#ffffff;--muted:#5b6475;--line:#e4dfd3}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+header.top{background:var(--ink);color:#fff;padding:20px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.3px}
+header.top .tag{font-size:13px;opacity:.75}
+.stripes{display:flex;height:8px}
+.stripes span{flex:1}
+main{max-width:880px;margin:0 auto;padding:28px 20px 70px}
+.screen{display:none}
+.screen.active{display:block}
+.card{background:var(--card);border-radius:18px;padding:28px;box-shadow:0 6px 24px rgba(20,33,61,.08);margin-bottom:20px;min-width:0}
+h2{font-size:34px;font-weight:900;margin:0 0 10px;letter-spacing:-.6px;line-height:1.1}
+h3{font-size:20px;font-weight:800;margin:0 0 12px;letter-spacing:-.2px}
+h4{font-size:14px;text-transform:uppercase;letter-spacing:.8px;margin:14px 0 6px;color:var(--muted)}
+p{margin:0 0 12px}
+.lead{font-size:18px;color:var(--muted)}
+.muted{color:var(--muted)}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:4px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:12px;padding:14px 24px;font-weight:700;font-size:16px}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.3;cursor:not-allowed;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.progress{height:12px;background:#ddd6c8;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--D),var(--I),var(--S),var(--C));transition:width .3s}
+.counter{font-weight:800;color:var(--muted);font-size:14px;letter-spacing:.4px;text-transform:uppercase}
+.statement{font-size:26px;font-weight:900;margin:8px 0 26px;letter-spacing:-.4px;line-height:1.25}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pt{background:#fbfaf7;border:2px solid var(--line);border-radius:14px;padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);transition:all .15s;min-height:104px;min-width:0}
+.pt:hover{border-color:var(--ink);transform:translateY(-2px)}
+.pt .num{font-size:26px;font-weight:900;line-height:1}
+.pt .lbl{font-size:12px;text-align:center;line-height:1.25;color:var(--muted)}
+.pt.sel{border-color:var(--ink);background:var(--ink);color:#fff}
+.pt.sel .lbl{color:#fff}
+.scale-hint{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.nav{display:flex;justify-content:space-between;margin-top:26px;gap:12px}
+input[type=text]{width:100%;font:inherit;font-size:17px;padding:13px 15px;border:2px solid #d8d2c4;border-radius:12px;background:#fff}
+input[type=text]:focus{outline:none;border-color:var(--ink)}
+.intro-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0}
+.intro-grid div{border-radius:14px;padding:16px 12px;color:#fff;font-weight:800;text-align:center}
+.intro-grid b{display:block;font-size:30px;font-weight:900}
+.intro-grid small{font-size:12px;opacity:.95}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;border-top:10px solid var(--ink)}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.badge{padding:16px 22px;border-radius:16px;color:#fff;font-weight:900;font-size:22px;text-align:center;min-width:220px}
+.badge small{display:block;font-size:12px;font-weight:700;opacity:.9;letter-spacing:.6px;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid2>.card{margin-bottom:0}
+#map svg{display:block;margin:0 auto;width:100%;max-width:360px;height:auto}
+.bar-row{display:grid;grid-template-columns:170px 1fr 120px;align-items:center;gap:12px;margin-bottom:14px}
+.bar-label{font-size:15px}
+.bar-track{height:22px;background:#efeae0;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .6s}
+.bar-val{font-size:13px;font-weight:700;text-align:right;color:var(--muted)}
+.style-card{border-radius:18px}
+.sc-head{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.sc-letter{flex:0 0 64px;height:64px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:900}
+.sc-head h3{margin:0 0 2px}
+.origin{font-style:italic;color:var(--muted);margin-bottom:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mpl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;background:#faf8f3;border-radius:14px;padding:14px 16px;margin:8px 0 12px}
+.mpl p{margin:0;font-size:15px}
+.mpl h4{margin-top:0}
+.note{background:#fff8e6;border:2px solid #f4d27a;font-size:15px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.intro-name{margin:20px 0 6px;font-weight:800;display:block}
+@media (max-width:700px){
+  .intro-grid{grid-template-columns:repeat(2,1fr)}
+  .grid2,.cols,.mpl{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:110px 1fr 100px}
+  h2{font-size:28px}
+  .statement{font-size:21px}
+  .pt{padding:12px 3px 10px;min-height:96px}
+  .pt .num{font-size:22px}
+  .pt .lbl{font-size:11px}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  header.top,.no-print{display:none!important}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Test DISC selon Marston</h1>
+  <span class="tag">40 affirmations · environ 12 minutes</span>
+</header>
+<div class="stripes no-print"><span style="background:var(--D)"></span><span style="background:var(--I)"></span><span style="background:var(--S)"></span><span style="background:var(--C)"></span></div>
+
+<main>
+
+<!-- ÉCRAN 1 : ACCUEIL -->
+<section id="intro" class="screen active">
+  <div class="card">
+    <div class="eyebrow">Bienvenue</div>
+    <h2>Quel est votre style de comportement&nbsp;?</h2>
+    <p class="lead">Ce test s’inspire du modèle de William Moulton Marston (1928). Deux questions structurent vos réponses : <b>comment percevez-vous votre environnement</b>, plutôt favorable ou hostile&nbsp;? Et <b>comment agissez-vous</b>, plutôt activement ou plutôt passivement&nbsp;? De ces deux axes découlent quatre styles.</p>
+    <div class="intro-grid">
+      <div style="background:var(--D)"><b>D</b><small>Détermination</small></div>
+      <div style="background:var(--I)"><b>I</b><small>Influence</small></div>
+      <div style="background:var(--S)"><b>S</b><small>Stabilité</small></div>
+      <div style="background:var(--C)"><b>C</b><small>Conformité</small></div>
+    </div>
+    <p class="lead">Pour chaque affirmation, indiquez dans quelle mesure elle vous décrit, de <b>1 (pas du tout d’accord)</b> à <b>5 (tout à fait d’accord)</b>. Il n’y a ni bonne ni mauvaise réponse : répondez spontanément.</p>
+    <label class="intro-name" for="pname">Votre prénom ou nom (facultatif)</label>
+    <input type="text" id="pname" placeholder="Ex. Camille Martin" autocomplete="off">
+    <div class="nav" style="justify-content:flex-end">
+      <button class="btn" onclick="start()">Commencer</button>
+    </div>
+  </div>
+</section>
+
+<!-- ÉCRAN 2 : QUESTIONNAIRE -->
+<section id="quiz" class="screen">
+  <div class="card">
+    <div class="counter" id="counter"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="statement" id="qtext"></div>
+    <div class="scale" id="scale"></div>
+    <div class="scale-hint"><span>Pas du tout</span><span>Tout à fait</span></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev" onclick="prev()">← Précédent</button>
+      <button class="btn" id="next" onclick="next()" disabled>Suivant →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ÉCRAN 3 : RAPPORT -->
+<section id="report" class="screen">
+  <div class="card report-head">
+    <div>
+      <div class="eyebrow">Rapport – modèle de Marston</div>
+      <h2 id="rName"></h2>
+      <div class="muted" id="rDate"></div>
+    </div>
+    <div class="badge" id="rBadge"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Carte des deux axes</h3>
+      <div id="map"></div>
+    </div>
+    <div class="card">
+      <h3>Score par style (sur 5)</h3>
+      <div id="bars"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Lecture de votre profil</h3>
+    <p id="summary"></p>
+  </div>
+
+  <div id="styles"></div>
+
+  <div class="card note">
+    <p><b>Comment lire ce résultat.</b> Ce test reprend la structure à deux axes proposée par Marston en 1928. Il ne mesure ni vos compétences, ni vos qualités, ni vos valeurs. Il n’existe pas de bon ou de mauvais style.</p>
+    <p><b>Limites.</b> Marston n’a pas conçu d’instrument de mesure : ce questionnaire est une version pédagogique, sans validation scientifique. Considérez les résultats comme des hypothèses à discuter. Ne les utilisez ni pour sélectionner une personne, ni pour l’évaluer.</p>
+  </div>
+
+  <div class="card no-print">
+    <h3>Résultats à transmettre</h3>
+    <p class="muted">Copiez le texte ci-dessous, puis collez-le dans Excel (Ctrl+V ou Cmd+V) ou dans un e-mail. Les colonnes sont séparées par des tabulations.</p>
+    <textarea id="csvText" readonly style="width:100%;height:110px;font:13px monospace;border:2px solid #d8d2c4;border-radius:12px;padding:10px;background:#fff"></textarea>
+    <div class="actions"><button class="btn" id="copyBtn" onclick="copyCSV()">Copier les résultats</button></div>
+  </div>
+
+  <div class="actions no-print">
+    <button class="btn" onclick="window.print()">Imprimer / enregistrer en PDF</button>
+    <button class="btn ghost" onclick="restart()">Recommencer</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ---------- Affirmations : 10 par quadrant (D, I, S, C) ----------
+   D : actif et hostile (affronter les résistances)
+   I : actif et favorable (charme, persuasion)
+   S : passif et favorable (accepter volontairement, chaleur)
+   C : passif et hostile (s’adapter avec prudence à une autorité)
+   r : true si l’affirmation est formulée à l’envers (note = 6 - note)
+   ------------------------------------------------------------------ */
+const QUAD = {
+  D: [
+    ["Quand quelqu’un s’oppose à mon projet, je cherche à le faire céder.", false],
+    ["Je n’aime pas attendre que les obstacles disparaissent : je les affronte.", false],
+    ["Face à une résistance, je m’impose par ma détermination.", false],
+    ["Je réagis vivement quand on me bloque.", false],
+    ["Je prends le contrôle d’une situation qui m’échappe.", false],
+    ["Je n’hésite pas à confronter une personne qui ne fait pas son travail.", false],
+    ["Je n’attends pas qu’on m’autorise à agir.", false],
+    ["Je cherche à gagner les discussions tendues.", false],
+    ["Quand on me tient tête, je cède volontiers.", true],
+    ["Je ressens rarement le besoin de dominer une discussion.", true]
+  ],
+  I: [
+    ["J’utilise mon charme pour obtenir l’adhésion des autres.", false],
+    ["Je contourne les obstacles en gagnant la sympathie des personnes concernées.", false],
+    ["Je sais convaincre les gens par mon enthousiasme.", false],
+    ["Je prends volontiers l’initiative pour créer de bonnes relations.", false],
+    ["Quand une difficulté apparaît, je cherche à la régler par la discussion.", false],
+    ["J’aime être au centre d’un groupe qui partage mes idées.", false],
+    ["Je cherche à plaire et à entraîner mon entourage.", false],
+    ["Je sais rallier un groupe autour d’une idée.", false],
+    ["Je me sens peu à l’aise pour convaincre quelqu’un que je connais peu.", true],
+    ["Je laisse volontiers les autres porter la parole à ma place.", true]
+  ],
+  S: [
+    ["J’accepte volontiers les demandes raisonnables de mes collègues.", false],
+    ["Je mets de la chaleur dans mes relations avec les autres.", false],
+    ["Je suis disponible pour aider quand on me le demande.", false],
+    ["Je m’adapte sans peine aux besoins de mon entourage.", false],
+    ["Je fais passer le bien-être de l’équipe avant mes préférences.", false],
+    ["Quand on me demande un service, je le rends volontiers.", false],
+    ["Je suis facile à vivre au quotidien pour mes proches.", false],
+    ["Je m’adapte volontiers au rythme des autres.", false],
+    ["Je préfère défendre mon point de vue plutôt que céder.", true],
+    ["Je ne supporte pas qu’on me demande de faire plus que prévu.", true]
+  ],
+  C: [
+    ["Face à une autorité supérieure, je m’adapte par prudence.", false],
+    ["Je me conforme aux règles imposées, même quand je ne les approuve pas.", false],
+    ["Je prends soin de ne pas contrarier une personne qui a le pouvoir de décider.", false],
+    ["J’accepte les consignes de ma hiérarchie, par prudence.", false],
+    ["Je reste discret quand une décision importante est prise sans moi.", false],
+    ["Je préfère suivre la procédure plutôt qu’improviser.", false],
+    ["Je respecte les règles d’un groupe même quand elles me gênent.", false],
+    ["Je suis prudent quand je dois contredire une personne en position d’autorité.", false],
+    ["Je conteste volontiers les décisions prises par mes supérieurs.", true],
+    ["Je n’hésite pas à tenir tête à une personne qui a du pouvoir.", true]
+  ]
+};
+
+/* Ordre de présentation : les quatre styles alternés */
+const ORDER = ["D","I","S","C"];
+const ITEMS = [];
+for (let n = 0; n < 10; n++){
+  ORDER.forEach(k => ITEMS.push({t: QUAD[k][n][0], s: k, r: QUAD[k][n][1]}));
+}
+const N = ITEMS.length;
+
+const LABELS = ["Pas du tout d’accord","Plutôt pas d’accord","Neutre","Plutôt d’accord","Tout à fait d’accord"];
+
+/* Seuils indicatifs (moyenne sur 5) */
+const LEVEL_HIGH = 3.75, LEVEL_MID = 2.5;
+/* Écart minimal entre les deux premiers styles pour ne pas parler de profil mixte */
+const MIXED_GAP = 0.3;
+
+const STYLES = {
+  D:{hex:"#E63946", name:"Détermination", tag:"Affirmé, orienté but",
+     origin:"Marston : affronter les résistances pour atteindre son but, par une action directe.",
+     desc:"Actif et face aux obstacles, il cherche à faire céder les résistances et à imposer sa direction.",
+     forces:["Ténacité face aux obstacles","Capacité à trancher et à décider","Forte énergie pour atteindre un but"],
+     vigilance:["Confrontation parfois excessive","Peut écraser des résistances légitimes","Impatience face aux lenteurs"],
+     equipe:"moteur qui fixe la direction et pousse à l’action.",
+     pression:"il accélère, s’oppose davantage et réduit le temps d’écoute.",
+     mot:"obtenir un résultat et lever les résistances.",
+     peurs:"être contrarié, perdre la maîtrise, être bloqué.",
+     limites:"sous-estimer les réticences des autres, paraître intransigeant.",
+     pour:"allez droit au but, présentez le cadre et laissez-lui le choix des moyens."},
+  I:{hex:"#F4A300", name:"Influence", tag:"Enthousiaste, persuasif",
+     origin:"Marston : utiliser le charme et la persuasion pour surmonter les obstacles.",
+     desc:"Actif et ouvert aux autres, il s’appuie sur la relation et la conviction pour avancer.",
+     forces:["Aisance relationnelle","Capacité à convaincre et à fédérer","Énergie positive"],
+     vigilance:["Séduire parfois plus que convaincre sur le fond","Suivi irrégulier des engagements","Besoin d’approbation"],
+     equipe:"fédérateur : crée du lien, lance les idées et anime les échanges.",
+     pression:"il parle davantage, cherche l’adhésion et évite le conflit ouvert.",
+     mot:"être reconnu, entraîner les autres, créer de bonnes relations.",
+     peurs:"le rejet, la désapprobation, l’isolement.",
+     limites:"s’éparpiller, éviter les sujets désagréables, manquer de rigueur.",
+     pour:"laissez-lui de la place pour échanger, reconnaissez ses contributions et notez les engagements."},
+  S:{hex:"#2A9D8F", name:"Stabilité", tag:"Chaleureux, coopératif",
+     origin:"Marston : accepter volontairement et chaleureusement les demandes des autres.",
+     desc:"Passif face aux demandes, mais tourné vers les autres, il accepte avec bienveillance et recherche la coopération.",
+     forces:["Disponibilité et écoute","Constance dans l’engagement","Esprit d’équipe"],
+     vigilance:["Difficulté à dire non","Effacement de ses propres besoins","Réticence à défendre son point de vue"],
+     equipe:"soutien : apaise, aide et maintient la cohésion.",
+     pression:"il s’efface, accepte davantage qu’il ne le souhaite et évite la confrontation.",
+     mot:"la relation, l’harmonie, rendre service.",
+     peurs:"le conflit, blesser autrui, être rejeté.",
+     limites:"trop accepter, retarder ses propres demandes.",
+     pour:"annoncez les changements à l’avance, expliquez leur raison et laissez le temps de s’adapter."},
+  C:{hex:"#3A6EA5", name:"Conformité", tag:"Prudent, attaché aux règles",
+     origin:"Marston : s’adapter avec prudence à une autorité supérieure, en suivant les règles.",
+     desc:"Passif face à une autorité, il préfère suivre les règles et les procédures pour éviter les risques.",
+     forces:["Respect des règles et des procédures","Prudence et anticipation","Fiabilité dans l’exécution"],
+     vigilance:["Prudence qui freine l’initiative","Difficulté à contester une décision","Rigidité face aux changements de règles"],
+     equipe:"garant du cadre : vérifie que les règles sont respectées et que le travail est juste.",
+     pression:"il se replie, se conforme et s’impose des règles encore plus strictes.",
+     mot:"la sécurité, un cadre clair, des règles justes.",
+     peurs:"le conflit avec l’autorité, la sanction, l’erreur.",
+     limites:"trop de prudence, une difficulté à tenir tête.",
+     pour:"apportez des éléments précis et vérifiables, respectez les procédures et laissez le temps d’examiner."}
+};
+
+let answers = new Array(N).fill(null);
+let current = 0;
+let lastMeans = null, lastAxes = null;
+let lastName = "";
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+  window.scrollTo(0,0);
+}
+
+function start(){
+  answers = new Array(N).fill(null);
+  current = 0;
+  render();
+  show('quiz');
+}
+
+function restart(){
+  document.getElementById('pname').value = "";
+  show('intro');
+}
+
+function render(){
+  const it = ITEMS[current];
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('counter').textContent = `Affirmation ${current+1} sur ${N}`;
+  document.getElementById('bar').style.width = (answered / N * 100) + '%';
+  document.getElementById('qtext').textContent = it.t;
+  const box = document.getElementById('scale');
+  box.innerHTML = '';
+  for (let v = 1; v <= 5; v++){
+    const b = document.createElement('button');
+    b.className = 'pt' + (answers[current] === v ? ' sel' : '');
+    b.setAttribute('aria-label', `${v} — ${LABELS[v-1]}`);
+    const n = document.createElement('span'); n.className = 'num'; n.textContent = v;
+    const l = document.createElement('span'); l.className = 'lbl'; l.textContent = LABELS[v-1];
+    b.appendChild(n); b.appendChild(l);
+    b.onclick = () => { answers[current] = v; render(); };
+    box.appendChild(b);
+  }
+  document.getElementById('prev').disabled = current === 0;
+  const nx = document.getElementById('next');
+  nx.disabled = answers[current] === null;
+  nx.textContent = current === N-1 ? 'Voir mon rapport' : 'Suivant →';
+}
+
+function next(){
+  if (answers[current] === null) return;
+  if (current < N-1){ current++; render(); window.scrollTo(0,0); }
+  else { buildReport(); show('report'); }
+}
+
+function prev(){
+  if (current > 0){ current--; render(); }
+}
+
+/* Moyenne par quadrant, affirmations inversées comprises */
+function styleMeans(){
+  const sums = {D:[], I:[], S:[], C:[]};
+  ITEMS.forEach((it, i) => {
+    const a = answers[i];
+    if (a !== null) sums[it.s].push(it.r ? 6 - a : a);
+  });
+  const m = {};
+  ORDER.forEach(k => { m[k] = sums[k].length ? sums[k].reduce((x, y) => x + y, 0) / sums[k].length : 0; });
+  return m;
+}
+
+/* Axes de Marston, de -4 à +4
+   x : + favorable (I, S) / - hostile (D, C)
+   y : + actif (D, I) / - passif (S, C) */
+function axes(m){
+  return {
+    x: (m.I + m.S - m.D - m.C) / 2,
+    y: (m.D + m.I - m.S - m.C) / 2
+  };
+}
+
+function level(v){
+  return v >= LEVEL_HIGH ? 'Élevé' : v >= LEVEL_MID ? 'Modéré' : 'Faible';
+}
+
+function fr(x){ return x.toFixed(1).replace('.', ','); }
+function fr2(x){ return x.toFixed(2).replace('.', ','); }
+
+function mapSVG(a){
+  const S = 360, c = 180, R = 150;
+  const px = a.x / 4 * R, py = -a.y / 4 * R;
+  const px2 = Math.max(-R, Math.min(R, px)), py2 = Math.max(-R, Math.min(R, py));
+  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Carte des deux axes de Marston">`;
+  s += `<rect x="${c-R}" y="${c-R}" width="${R}" height="${R}" fill="${STYLES.D.hex}" fill-opacity=".16"/>`;
+  s += `<rect x="${c}" y="${c-R}" width="${R}" height="${R}" fill="${STYLES.I.hex}" fill-opacity=".22"/>`;
+  s += `<rect x="${c}" y="${c}" width="${R}" height="${R}" fill="${STYLES.S.hex}" fill-opacity=".16"/>`;
+  s += `<rect x="${c-R}" y="${c}" width="${R}" height="${R}" fill="${STYLES.C.hex}" fill-opacity=".16"/>`;
+  s += `<line x1="${c-R}" y1="${c}" x2="${c+R}" y2="${c}" stroke="#14213d" stroke-width="2"/>`;
+  s += `<line x1="${c}" y1="${c-R}" x2="${c}" y2="${c+R}" stroke="#14213d" stroke-width="2"/>`;
+  s += `<text x="${c-R/2}" y="${c-R+22}" text-anchor="middle" font-size="15" font-weight="900" fill="${STYLES.D.hex}">DÉTERMINATION</text>`;
+  s += `<text x="${c+R/2}" y="${c-R+22}" text-anchor="middle" font-size="15" font-weight="900" fill="#b57f00">INFLUENCE</text>`;
+  s += `<text x="${c+R/2}" y="${c+R-10}" text-anchor="middle" font-size="15" font-weight="900" fill="#1f7a70">STABILITÉ</text>`;
+  s += `<text x="${c-R/2}" y="${c+R-10}" text-anchor="middle" font-size="15" font-weight="900" fill="${STYLES.C.hex}">CONFORMITÉ</text>`;
+  s += `<text x="${c}" y="${c+R+18}" text-anchor="middle" font-size="12" fill="#5b6475">favorable  →</text>`;
+  s += `<text x="${c-R}" y="${c+R+18}" text-anchor="start" font-size="12" fill="#5b6475">← hostile</text>`;
+  s += `<text x="${c+R+6}" y="${c-R+4}" font-size="12" fill="#5b6475">actif ↑</text>`;
+  s += `<text x="${c+R+6}" y="${c+R-2}" font-size="12" fill="#5b6475">passif</text>`;
+  s += `<circle cx="${c+px2}" cy="${c+py2}" r="11" fill="#14213d" stroke="#fff" stroke-width="3"/>`;
+  s += `</svg>`;
+  return s;
+}
+
+function barsHTML(m){
+  return ORDER.map(k => `
+    <div class="bar-row">
+      <div class="bar-label" style="color:${STYLES[k].hex}"><b>${k}</b> · ${STYLES[k].name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${m[k] / 5 * 100}%;background:${STYLES[k].hex}"></div></div>
+      <div class="bar-val">${fr(m[k])} / 5 · ${level(m[k])}</div>
+    </div>`).join('');
+}
+
+function axisWords(a){
+  const act = a.y > 0.5 ? "plutôt actif" : a.y < -0.5 ? "plutôt passif" : "entre actif et passif";
+  const env = a.x > 0.5 ? "plutôt favorable" : a.x < -0.5 ? "plutôt hostile" : "neutre";
+  return {act, env};
+}
+
+function styleCard(k, m){
+  const s = STYLES[k];
+  const li = arr => arr.map(x => `<li>${x}</li>`).join('');
+  return `
+  <div class="card style-card" style="border-left:10px solid ${s.hex}">
+    <div class="sc-head">
+      <div class="sc-letter" style="background:${s.hex}">${k}</div>
+      <div>
+        <h3>${s.name} <span class="muted" style="font-weight:600">— ${s.tag}</span></h3>
+        <div class="muted">Score ${fr(m[k])} / 5 · niveau ${level(m[k]).toLowerCase()}</div>
+      </div>
+    </div>
+    <p class="origin">${s.origin}</p>
+    <p>${s.desc}</p>
+    <div class="cols">
+      <div><h4>Forces</h4><ul>${li(s.forces)}</ul></div>
+      <div><h4>Points de vigilance</h4><ul>${li(s.vigilance)}</ul></div>
+    </div>
+    <div class="mpl">
+      <div><h4>Motivé par</h4><p>${s.mot}</p></div>
+      <div><h4>Redoute</h4><p>${s.peurs}</p></div>
+      <div><h4>Limites</h4><p>${s.limites}</p></div>
+    </div>
+    <p style="margin-top:12px"><b>En équipe&nbsp;:</b> ${s.equipe}</p>
+    <p><b>Sous pression&nbsp;:</b> ${s.pression}</p>
+    <p><b>Pour mieux parler avec ce profil&nbsp;:</b> ${s.pour}</p>
+  </div>`;
+}
+
+function buildReport(){
+  const m = styleMeans();
+  const a = axes(m);
+  lastMeans = m;
+  lastAxes = a;
+  lastName = (document.getElementById('pname').value || '').trim() || 'Participant·e';
+  const sorted = [...ORDER].sort((p, q) => m[q] - m[p] || ORDER.indexOf(p) - ORDER.indexOf(q));
+  const top = sorted[0], second = sorted[1], low = sorted[3];
+  const mixed = (m[top] - m[second]) < MIXED_GAP;
+
+  document.getElementById('rName').textContent = lastName;
+  document.getElementById('rDate').textContent = 'Réalisé le ' + new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+
+  const badge = document.getElementById('rBadge');
+  if (mixed){
+    badge.innerHTML = `${top} + ${second}<small>Profil mixte</small>`;
+    badge.style.background = 'var(--ink)';
+  } else {
+    badge.innerHTML = `${top} · ${STYLES[top].name}<small>Profil de base · ${fr(m[top])} / 5</small>`;
+    badge.style.background = STYLES[top].hex;
+  }
+
+  const w = axisWords(a);
+  let summary = mixed
+    ? `Votre profil de base est <b>mixte</b> : <b>${STYLES[top].name}</b> (${fr(m[top])} / 5) et <b>${STYLES[second].name}</b> (${fr(m[second])} / 5) sont presque au même niveau.`
+    : `Votre profil de base est <b>${STYLES[top].name}</b> (${fr(m[top])} / 5, niveau ${level(m[top]).toLowerCase()}). ${STYLES[top].desc} Votre profil secondaire, <b>${STYLES[second].name}</b> (${fr(m[second])} / 5), nuance ce profil et se révèle selon les situations.`;
+  summary += ` Sur la carte, vous vous situez <b>${w.act}</b> et vous percevez votre environnement comme <b>${w.env}</b>.`;
+  if (level(m[low]) === 'Faible'){
+    summary += ` Le style le moins marqué, <b>${STYLES[low].name}</b>, correspond à une préférence naturelle moins affirmée, et non à une faiblesse.`;
+  }
+  document.getElementById('summary').innerHTML = summary;
+
+  document.getElementById('map').innerHTML = mapSVG(a);
+  document.getElementById('bars').innerHTML = barsHTML(m);
+  document.getElementById('styles').innerHTML = sorted.map(k => styleCard(k, m)).join('');
+  document.getElementById('csvText').value = csvText('\t');
+}
+
+/* Texte des résultats : en-tête + une ligne (moyennes, axes, puis réponses brutes) */
+function csvText(sep){
+  const m = lastMeans, a = lastAxes;
+  const head = ['Nom','Date','D','I','S','C','Axe_favorable','Axe_actif'].concat(ITEMS.map((_, i) => 'Aff' + (i+1))).join(sep);
+  const row = [
+    lastName.replace(/[\t\n;]/g, ' '),
+    new Date().toISOString().slice(0,10),
+    ...ORDER.map(k => fr(m[k])),
+    fr2(a.x), fr2(a.y),
+    ...answers.map(v => v === null ? '' : v)
+  ].join(sep);
+  return head + '\n' + row + '\n';
+}
+
+async function copyCSV(){
+  const ta = document.getElementById('csvText');
+  const btn = document.getElementById('copyBtn');
+  let ok = false;
+  try { await navigator.clipboard.writeText(ta.value); ok = true; }
+  catch (e){
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (err){ ok = false; }
+  }
+  btn.textContent = ok ? 'Résultats copiés ✓' : 'Sélectionnez le texte puis Ctrl+C';
+  setTimeout(() => { btn.textContent = 'Copier les résultats'; }, 2500);
+}
+</script>
+</body>
+</html>
