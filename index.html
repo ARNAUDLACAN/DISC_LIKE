@@ -319,8 +319,22 @@ function show(id){
   window.scrollTo(0,0);
 }
 
+/* Ordre de passage tiré au sort à chaque test (mélange de Fisher-Yates).
+   order[k] donne l'indice, dans ITEMS, de l'affirmation présentée en k-ième position.
+   Les réponses restent rangées dans l'ordre d'origine (answers[i] pour ITEMS[i]). */
+let order = [];
+function shuffledOrder(){
+  const o = ITEMS.map((_, i) => i);
+  for (let i = o.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [o[i], o[j]] = [o[j], o[i]];
+  }
+  return o;
+}
+
 function start(){
   answers = new Array(N).fill(null);
+  order = shuffledOrder();
   current = 0;
   render();
   show('quiz');
@@ -332,7 +346,8 @@ function restart(){
 }
 
 function render(){
-  const it = ITEMS[current];
+  const id = order[current];
+  const it = ITEMS[id];
   const answered = answers.filter(a => a !== null).length;
   document.getElementById('counter').textContent = `Affirmation ${current+1} sur ${N}`;
   document.getElementById('bar').style.width = (answered / N * 100) + '%';
@@ -341,22 +356,22 @@ function render(){
   box.innerHTML = '';
   for (let v = 1; v <= 5; v++){
     const b = document.createElement('button');
-    b.className = 'pt' + (answers[current] === v ? ' sel' : '');
+    b.className = 'pt' + (answers[id] === v ? ' sel' : '');
     b.setAttribute('aria-label', `${v} — ${LABELS[v-1]}`);
     const n = document.createElement('span'); n.className = 'num'; n.textContent = v;
     const l = document.createElement('span'); l.className = 'lbl'; l.textContent = LABELS[v-1];
     b.appendChild(n); b.appendChild(l);
-    b.onclick = () => { answers[current] = v; render(); };
+    b.onclick = () => { answers[id] = v; render(); };
     box.appendChild(b);
   }
   document.getElementById('prev').disabled = current === 0;
   const nx = document.getElementById('next');
-  nx.disabled = answers[current] === null;
+  nx.disabled = answers[id] === null;
   nx.textContent = current === N-1 ? 'Voir mon rapport' : 'Suivant →';
 }
 
 function next(){
-  if (answers[current] === null) return;
+  if (answers[order[current]] === null) return;
   if (current < N-1){ current++; render(); window.scrollTo(0,0); }
   else { buildReport(); show('report'); }
 }
