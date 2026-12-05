@@ -395,10 +395,10 @@ function fr(x){ return x.toFixed(1).replace('.', ','); }
 function fr2(x){ return x.toFixed(2).replace('.', ','); }
 
 function mapSVG(a){
-  const S = 360, c = 180, R = 150;
+  const S = 360, c = 180, R = 150, W = S + 50;
   const px = a.x / 4 * R, py = -a.y / 4 * R;
   const px2 = Math.max(-R, Math.min(R, px)), py2 = Math.max(-R, Math.min(R, py));
-  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Carte des deux axes de Marston">`;
+  let s = `<svg viewBox="0 0 ${W} ${S}" role="img" aria-label="Carte des deux axes de Marston">`;
   s += `<rect x="${c-R}" y="${c-R}" width="${R}" height="${R}" fill="${STYLES.D.hex}" fill-opacity=".16"/>`;
   s += `<rect x="${c}" y="${c-R}" width="${R}" height="${R}" fill="${STYLES.I.hex}" fill-opacity=".22"/>`;
   s += `<rect x="${c}" y="${c}" width="${R}" height="${R}" fill="${STYLES.S.hex}" fill-opacity=".16"/>`;
