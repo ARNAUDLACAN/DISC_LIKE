@@ -152,7 +152,7 @@ input[type=text]:focus{outline:none;border-color:var(--ink)}
 
   <div class="grid2">
     <div class="card">
-      <h3>Carte des deux axes</h3>
+      <h3>Profil en radar</h3>
       <div id="map"></div>
     </div>
     <div class="card">
@@ -411,7 +411,7 @@ function fr2(x){ return x.toFixed(2).replace('.', ','); }
 
 function mapSVG(a){
   const S = 360, c = 180, R = 150, W = S + 50;
-  const px = a.x / 4 * R, py = -a.y / 4 * R;
+  const px = a.x / 2 * R, py = -a.y / 2 * R;
   const px2 = Math.max(-R, Math.min(R, px)), py2 = Math.max(-R, Math.min(R, py));
   let s = `<svg viewBox="0 0 ${W} ${S}" role="img" aria-label="Carte des deux axes de Marston">`;
   s += `<rect x="${c-R}" y="${c-R}" width="${R}" height="${R}" fill="${STYLES.D.hex}" fill-opacity=".16"/>`;
@@ -440,6 +440,36 @@ function barsHTML(m){
       <div class="bar-track"><div class="bar-fill" style="width:${m[k] / 5 * 100}%;background:${STYLES[k].hex}"></div></div>
       <div class="bar-val">${fr(m[k])} / 5 · ${level(m[k])}</div>
     </div>`).join('');
+}
+
+/* Radar à quatre branches : 0 au centre, 5 au bord de chaque branche. */
+function radarSVG(m){
+  const S = 360, c = 180, R = 120;
+  const ANG = {D:-135, I:-45, S:45, C:135};
+  const pt = (k, v) => { const t = ANG[k] * Math.PI / 180, r = R * v / 5; return [c + r * Math.cos(t), c + r * Math.sin(t)]; };
+  const f = p => p.map(n => n.toFixed(1)).join(',');
+  let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Profil en radar des quatre styles, de 0 à 5">`;
+  for (let v = 1; v <= 5; v++){
+    const pts = Object.keys(ANG).map(k => f(pt(k, v))).join(' ');
+    s += `<polygon points="${pts}" fill="none" stroke="#d6d9e0" stroke-width="${v === 5 ? 1.5 : 1}"/>`;
+  }
+  for (const k of Object.keys(ANG)){
+    const [x, y] = pt(k, 5);
+    s += `<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#c4c8d2"/>`;
+  }
+  const poly = Object.keys(ANG).map(k => f(pt(k, m[k]))).join(' ');
+  s += `<polygon points="${poly}" fill="#1b2a4a" fill-opacity="0.12" stroke="#1b2a4a" stroke-width="2.5"/>`;
+  for (const k of Object.keys(ANG)){
+    const [x, y] = pt(k, m[k]);
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${STYLES[k].hex}" stroke="#fff" stroke-width="2"/>`;
+  }
+  for (const k of Object.keys(ANG)){
+    const t = ANG[k] * Math.PI / 180;
+    const x = c + R * 1.2 * Math.cos(t), y = c + R * 1.2 * Math.sin(t) + 5;
+    const anc = Math.cos(t) < 0 ? 'end' : 'start';
+    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" font-size="16" font-weight="800" fill="${STYLES[k].hex}">${k}</text>`;
+  }
+  return s + '</svg>';
 }
 
 function axisWords(a){
@@ -499,17 +529,16 @@ function buildReport(){
     badge.style.background = STYLES[top].hex;
   }
 
-  const w = axisWords(a);
   let summary = mixed
     ? `Votre profil de base est <b>mixte</b> : <b>${STYLES[top].name}</b> (${fr(m[top])} / 5) et <b>${STYLES[second].name}</b> (${fr(m[second])} / 5) sont presque au même niveau.`
     : `Votre profil de base est <b>${STYLES[top].name}</b> (${fr(m[top])} / 5, niveau ${level(m[top]).toLowerCase()}). ${STYLES[top].desc} Votre profil secondaire, <b>${STYLES[second].name}</b> (${fr(m[second])} / 5), nuance ce profil et se révèle selon les situations.`;
-  summary += ` Sur la carte, vous vous situez <b>${w.act}</b> et vous percevez votre environnement comme <b>${w.env}</b>.`;
+  summary += ` Sur le radar, les branches les plus longues sont <b>${STYLES[top].name}</b> et <b>${STYLES[second].name}</b> ; la plus courte est <b>${STYLES[low].name}</b>.`;
   if (level(m[low]) === 'Faible'){
     summary += ` Le style le moins marqué, <b>${STYLES[low].name}</b>, correspond à une préférence naturelle moins affirmée, et non à une faiblesse.`;
   }
   document.getElementById('summary').innerHTML = summary;
 
-  document.getElementById('map').innerHTML = mapSVG(a);
+  document.getElementById('map').innerHTML = radarSVG(m);
   document.getElementById('bars').innerHTML = barsHTML(m);
   document.getElementById('styles').innerHTML = sorted.map(k => styleCard(k, m)).join('');
   document.getElementById('csvText').value = csvText('\t');
