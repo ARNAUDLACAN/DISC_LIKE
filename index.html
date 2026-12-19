@@ -156,7 +156,7 @@ input[type=text]:focus{outline:none;border-color:var(--ink)}
       <div id="map"></div>
     </div>
     <div class="card">
-      <h3>Score par style (sur 5)</h3>
+      <h3>Score par style (sur 10)</h3>
       <div id="bars"></div>
     </div>
   </div>
@@ -407,6 +407,9 @@ function level(v){
 }
 
 function fr(x){ return x.toFixed(1).replace('.', ','); }
+/* Affichage sur 10 : 1 (réponse la plus basse) → 0 ; 5 (réponse la plus haute) → 10.
+   Les seuils de niveau restent calculés sur la moyenne de 1 à 5. */
+function sc(v){ return (v - 1) * 2.5; }
 function fr2(x){ return x.toFixed(2).replace('.', ','); }
 
 function mapSVG(a){
@@ -437,8 +440,8 @@ function barsHTML(m){
   return ORDER.map(k => `
     <div class="bar-row">
       <div class="bar-label" style="color:${STYLES[k].hex}"><b>${k}</b> · ${STYLES[k].name}</div>
-      <div class="bar-track"><div class="bar-fill" style="width:${m[k] / 5 * 100}%;background:${STYLES[k].hex}"></div></div>
-      <div class="bar-val">${fr(m[k])} / 5 · ${level(m[k])}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${sc(m[k]) / 10 * 100}%;background:${STYLES[k].hex}"></div></div>
+      <div class="bar-val">${fr(sc(m[k]))} / 10 · ${level(m[k])}</div>
     </div>`).join('');
 }
 
@@ -446,21 +449,21 @@ function barsHTML(m){
 function radarSVG(m){
   const S = 360, c = 180, R = 120;
   const ANG = {D:-135, I:-45, S:45, C:135};
-  const pt = (k, v) => { const t = ANG[k] * Math.PI / 180, r = R * v / 5; return [c + r * Math.cos(t), c + r * Math.sin(t)]; };
+  const pt = (k, v) => { const t = ANG[k] * Math.PI / 180, r = R * v / 10; return [c + r * Math.cos(t), c + r * Math.sin(t)]; };
   const f = p => p.map(n => n.toFixed(1)).join(',');
   let s = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Profil en radar des quatre styles, de 0 à 5">`;
-  for (let v = 1; v <= 5; v++){
+  for (let v = 2.5; v <= 10; v += 2.5){
     const pts = Object.keys(ANG).map(k => f(pt(k, v))).join(' ');
-    s += `<polygon points="${pts}" fill="none" stroke="#d6d9e0" stroke-width="${v === 5 ? 1.5 : 1}"/>`;
+    s += `<polygon points="${pts}" fill="none" stroke="#d6d9e0" stroke-width="${v === 10 ? 1.5 : 1}"/>`;
   }
   for (const k of Object.keys(ANG)){
-    const [x, y] = pt(k, 5);
+    const [x, y] = pt(k, 10);
     s += `<line x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#c4c8d2"/>`;
   }
-  const poly = Object.keys(ANG).map(k => f(pt(k, m[k]))).join(' ');
+  const poly = Object.keys(ANG).map(k => f(pt(k, sc(m[k])))).join(' ');
   s += `<polygon points="${poly}" fill="#1b2a4a" fill-opacity="0.12" stroke="#1b2a4a" stroke-width="2.5"/>`;
   for (const k of Object.keys(ANG)){
-    const [x, y] = pt(k, m[k]);
+    const [x, y] = pt(k, sc(m[k]));
     s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${STYLES[k].hex}" stroke="#fff" stroke-width="2"/>`;
   }
   for (const k of Object.keys(ANG)){
@@ -487,7 +490,7 @@ function styleCard(k, m){
       <div class="sc-letter" style="background:${s.hex}">${k}</div>
       <div>
         <h3>${s.name} <span class="muted" style="font-weight:600">— ${s.tag}</span></h3>
-        <div class="muted">Score ${fr(m[k])} / 5 · niveau ${level(m[k]).toLowerCase()}</div>
+        <div class="muted">Score ${fr(sc(m[k]))} / 10 · niveau ${level(m[k]).toLowerCase()}</div>
       </div>
     </div>
     <p class="origin">${s.origin}</p>
@@ -525,13 +528,13 @@ function buildReport(){
     badge.innerHTML = `${top} + ${second}<small>Profil mixte</small>`;
     badge.style.background = 'var(--ink)';
   } else {
-    badge.innerHTML = `${top} · ${STYLES[top].name}<small>Profil de base · ${fr(m[top])} / 5</small>`;
+    badge.innerHTML = `${top} · ${STYLES[top].name}<small>Profil de base · ${fr(sc(m[top]))} / 10</small>`;
     badge.style.background = STYLES[top].hex;
   }
 
   let summary = mixed
-    ? `Votre profil de base est <b>mixte</b> : <b>${STYLES[top].name}</b> (${fr(m[top])} / 5) et <b>${STYLES[second].name}</b> (${fr(m[second])} / 5) sont presque au même niveau.`
-    : `Votre profil de base est <b>${STYLES[top].name}</b> (${fr(m[top])} / 5, niveau ${level(m[top]).toLowerCase()}). ${STYLES[top].desc} Votre profil secondaire, <b>${STYLES[second].name}</b> (${fr(m[second])} / 5), nuance ce profil et se révèle selon les situations.`;
+    ? `Votre profil de base est <b>mixte</b> : <b>${STYLES[top].name}</b> (${fr(sc(m[top]))} / 10) et <b>${STYLES[second].name}</b> (${fr(sc(m[second]))} / 10) sont presque au même niveau.`
+    : `Votre profil de base est <b>${STYLES[top].name}</b> (${fr(sc(m[top]))} / 10, niveau ${level(m[top]).toLowerCase()}). ${STYLES[top].desc} Votre profil secondaire, <b>${STYLES[second].name}</b> (${fr(sc(m[second]))} / 10), nuance ce profil et se révèle selon les situations.`;
   summary += ` Sur le radar, les branches les plus longues sont <b>${STYLES[top].name}</b> et <b>${STYLES[second].name}</b> ; la plus courte est <b>${STYLES[low].name}</b>.`;
   if (level(m[low]) === 'Faible'){
     summary += ` Le style le moins marqué, <b>${STYLES[low].name}</b>, correspond à une préférence naturelle moins affirmée, et non à une faiblesse.`;
